@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>恋爱16型人格测试</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'PingFang SC', 'Microsoft YaHei', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        .container {
+            background: white;
+            border-radius: 24px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            max-width: 800px;
+            width: 100%;
+            overflow: hidden;
+        }
+        .welcome-page { padding: 60px 40px; text-align: center; }
+        .welcome-page h1 {
+            font-size: 2.5rem;
+            color: #333;
+            margin-bottom: 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        .welcome-page .subtitle {
+            font-size: 1.1rem;
+            color: #666;
+            margin-bottom: 40px;
+            line-height: 1.8;
+        }
+        .dimensions-preview {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            margin: 30px 0;
+        }
+        .dimension-card {
+            background: linear-gradient(135deg, #f5f7fa 0%, #e4e8ec 100%);
+            padding: 20px;
+            border-radius: 16px;
+            text-align: left;
+        }
+        .dimension-card h3 { font-size: 0.9rem; color: #667eea; margin-bottom: 8px; }
+        .dimension-card p { font-size: 0.85rem; color: #555; }
+        .start-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 18px 60px;
+            font-size: 1.2rem;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: transform 0.3s, box-shadow 0.3s;
+            margin-top: 30px;
+        }
+        .start-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 30px rgba(102, 126, 234, 0.4);
+        }
+        .quiz-page { display: none; padding: 40px; }
+        .progress-bar {
+            height: 6px;
+            background: #e0e0e0;
+            border-radius: 3px;
+            margin-bottom: 30px;
+            overflow: hidden;
+        }
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 3px;
+            transition: width 0.3s;
+        }
+        .question-counter { text-align: center; color: #999; font-size: 0.9rem; margin-bottom: 20px; }
+        .question {
+            font-size: 1.3rem;
+            color: #333;
+            text-align: center;
+            margin-bottom: 40px;
+            line-height: 1.6;
+            min-height: 80px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .options { display: flex; flex-direction: column; gap: 15px; }
+        .option {
+            background: #f8f9fa;
+            border: 2px solid #e0e0e0;
+            padding: 20px 25px;
+            border-radius: 16px;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-align: left;
+            font-size: 1rem;
+            color: #444;
+        }
+        .option:hover { border-color: #667eea; background: #f0f2ff; transform: translateX(5px); }
+        .option.selected { border-color: #667eea; background: linear-gradient(135deg, #667eea15 0%, #764ba215 100%); }
+        .result-page { display: none; padding: 40px; }
+        .result-header { text-align: center; margin-bottom: 40px; }
+        .type-badge {
+            display: inline-block;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 15px 40px;
+            border-radius: 50px;
+            font-size: 2rem;
+            font-weight: bold;
+            margin-bottom: 20px;
+            letter-spacing: 5px;
+        }
+        .type-name { font-size: 1.5rem; color: #333; margin-bottom: 10px; }
+        .type-slogan { font-size: 1.1rem; color: #667eea; font-style: italic; }
+        .dimensions-result { display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; margin: 30px 0; }
+        .dimension-result { background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%); padding: 20px; border-radius: 16px; text-align: center; }
+        .dimension-result .label { font-size: 0.8rem; color: #888; margin-bottom: 8px; }
+        .dimension-result .value { font-size: 1.2rem; color: #333; font-weight: bold; }
+        .dimension-result .desc { font-size: 0.85rem; color: #666; margin-top: 5px; }
+        .dimension-bar { height: 4px; background: #e0e0e0; border-radius: 2px; margin-top: 10px; overflow: hidden; }
+        .dimension-bar-fill { height: 100%; border-radius: 2px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); transition: width 0.6s ease; }
+        .personality-desc { background: #f8f9fa; padding: 30px; border-radius: 16px; margin: 30px 0; }
+        .personality-desc h3 { color: #667eea; margin-bottom: 15px; font-size: 1.1rem; }
+        .personality-desc p { color: #555; line-height: 1.8; margin-bottom: 15px; }
+        .traits-section { margin: 30px 0; }
+        .traits-section h3 { color: #333; margin-bottom: 15px; font-size: 1.1rem; }
+        .traits-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 15px; }
+        .trait-card { padding: 15px; border-radius: 12px; font-size: 0.9rem; }
+        .trait-card.strength { background: linear-gradient(135deg, #d4edda 0%, #c3e6cb 100%); color: #155724; }
+        .trait-card.challenge { background: linear-gradient(135deg, #f8d7da 0%, #f5c6cb 100%); color: #721c24; }
+        .compatibility-section { margin: 30px 0; }
+        .compatibility-section h3 { color: #333; margin-bottom: 15px; font-size: 1.1rem; }
+        .compatibility-tags { display: flex; flex-wrap: wrap; gap: 10px; }
+        .compatibility-tag { padding: 8px 16px; border-radius: 20px; font-size: 0.85rem; }
+        .compatibility-tag.best { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; }
+        .compatibility-tag.good { background: #e0e0e0; color: #555; }
+        .restart-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            font-size: 1rem;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: transform 0.3s;
+            display: block;
+            margin: 40px auto 0;
+        }
+        .restart-btn:hover { transform: translateY(-3px); }
+        .back-btn {
+            background: none;
+            border: 2px solid #e0e0e0;
+            color: #888;
+            padding: 12px 30px;
+            font-size: 0.95rem;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: block;
+            margin: 20px auto 0;
+        }
+        .back-btn:hover { border-color: #667eea; color: #667eea; }
+        @media (max-width: 600px) {
+            .dimensions-preview, .dimensions-result, .traits-grid { grid-template-columns: 1fr; }
+            .welcome-page { padding: 40px 24px; }
+            .welcome-page h1 { font-size: 1.8rem; }
+            .question { font-size: 1.1rem; min-height: 60px; }
+            .quiz-page { padding: 24px 20px; }
+            .result-page { padding: 24px 20px; }
+            .option { padding: 16px 18px; font-size: 0.95rem; }
+            .type-badge { font-size: 1.5rem; padding: 12px 30px; letter-spacing: 3px; }
+            .type-name { font-size: 1.3rem; }
+            .start-btn { padding: 16px 48px; font-size: 1.1rem; }
+            .restart-btn { padding: 14px 36px; }
+            .compatibility-tags { gap: 8px; }
+            .compatibility-tag { padding: 6px 12px; font-size: 0.8rem; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="welcome-page" id="welcomePage">
+            <h1>💕 恋爱16型人格测试</h1>
+            <p class="subtitle">探索你在恋爱中的真实模样<br>四个维度，十六种类型，找到属于你的恋爱人格</p>
+            <div class="dimensions-preview">
+                <div class="dimension-card"><h3>🎭 恋爱姿态</h3><p>你对待情绪和互动的方式</p></div>
+                <div class="dimension-card"><h3>💞 亲密需求</h3><p>你对联结和距离的偏好</p></div>
+                <div class="dimension-card"><h3>💌 付出方式</h3><p>你表达爱的方式</p></div>
+                <div class="dimension-card"><h3>🔮 恋爱格局</h3><p>你关注当下还是未来</p></div>
+            </div>
+            <button class="start-btn" onclick="startQuiz()">开始测试</button>
+        </div>
+
+        <div class="quiz-page" id="quizPage">
+            <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+            <div class="question-counter" id="questionCounter">1 / 20</div>
+            <div class="question" id="questionText"></div>
+            <div class="options" id="optionsContainer"></div>
+            <button class="back-btn" id="backBtn" onclick="goBack()" style="display:none;">← 上一题</button>
+        </div>
+
+        <div class="result-page" id="resultPage">
+            <div class="result-header">
+                <div class="type-badge" id="typeCode">----</div>
+                <div class="type-name" id="typeName">-</div>
+                <div class="type-slogan" id="typeSlogan">-</div>
+            </div>
+            <div class="dimensions-result" id="dimensionsResult"></div>
+            <div class="personality-desc" id="personalityDesc"></div>
+            <div class="traits-section">
+                <h3>✨ 你的恋爱特质</h3>
+                <div class="traits-grid" id="traitsGrid"></div>
+            </div>
+            <div class="compatibility-section">
+                <h3>💫 适配类型</h3>
+                <div class="compatibility-tags" id="compatibilityTags"></div>
+            </div>
+            <button class="restart-btn" onclick="restartQuiz()">再测一次</button>
+        </div>
+    </div>
+
+    <script>
+const questions = [
+  {dimension:'attitude',text:'深夜和恋人通电话，对方说「今天有点累」，你会——',options:[{text:'讲一个今天遇到的趣事，想逗TA笑一笑',value:'E'},{text:'安静地听，等TA慢慢说出今天发生了什么',value:'D'}]},
+  {dimension:'attitude',text:'你们在餐厅吃饭，邻桌发生了一件挺逗的事，你的第一反应是——',options:[{text:'凑过去跟恋人小声吐槽，一起偷笑',value:'E'},{text:'留意了一下，然后继续和恋人聊你们的话题',value:'D'}]},
+  {dimension:'attitude',text:'你更享受恋爱中的哪种时刻——',options:[{text:'两个人笑到肚子疼，什么烦恼都忘了',value:'E'},{text:'对方在你面前卸下所有防备，说「只有跟你才说这些」',value:'D'}]},
+  {dimension:'attitude',text:'约会时聊到了彼此的感情经历，气氛突然微妙起来，你会——',options:[{text:'半开玩笑地把话题岔开，说「咱们聊点开心的」',value:'E'},{text:'觉得既然提起了，不如坦诚地聊聊彼此的想法',value:'D'}]},
+  {dimension:'attitude',text:'你觉得一段好的恋爱对话，最理想的状态是——',options:[{text:'像打乒乓球一样，你来我往，越聊越嗨',value:'E'},{text:'像两棵树并排生长，各自安静，但根在地下相连',value:'D'}]},
+  {dimension:'intimacy',text:'一个下雨的周末，你们都没什么安排，你更想——',options:[{text:'窝在沙发上一起看剧，偶尔聊两句，偶尔打闹',value:'C'},{text:'各自在房间做自己的事，偶尔探头看一眼对方',value:'S'}]},
+  {dimension:'intimacy',text:'恋人说接下来一个月会很忙，可能没法常见面，你会——',options:[{text:'有点失落，但还是想尽量挤出时间见一面',value:'C'},{text:'理解TA，觉得心里有彼此就够了，可以等',value:'S'}]},
+  {dimension:'intimacy',text:'你觉得「在一起」最舒服的状态是——',options:[{text:'走路时自然地牵着手，坐下来就靠在对方肩上',value:'C'},{text:'不用刻意做什么，各忙各的，但知道对方就在旁边',value:'S'}]},
+  {dimension:'intimacy',text:'如果用一种距离来形容你和恋人理想的关系——',options:[{text:'一臂之内，随时能触碰到彼此的温度',value:'C'},{text:'同频共振，哪怕隔着整个城市也能感应到',value:'S'}]},
+  {dimension:'intimacy',text:'你们各自参加朋友聚会，席间恋人给你发了消息，你会——',options:[{text:'立刻回复，也想听听TA那边发生了什么',value:'C'},{text:'看一眼放下，等聚会结束再好好聊',value:'S'}]},
+  {dimension:'expression',text:'一个有风的晚上，你们散步回来并肩坐在路边，气氛舒服得刚刚好，你更想——',options:[{text:'从包里拿出一个偷偷准备的小礼物，说「送你的，没有理由」',value:'A'},{text:'突然很认真地看着TA说：「因为有你，我变成了更好的人」',value:'E'}]},
+  {dimension:'expression',text:'恋人在工作中受了挫折，心情很低落来找你，你会——',options:[{text:'认真听TA说完，然后一条一条帮TA分析问题出在哪、可以怎么改进',value:'A'},{text:'抱抱TA说：「不是你的错，你已经做得够好了，在我眼里你一直是最棒的」',value:'E'}]},
+  {dimension:'expression',text:'恋人做了一件让你特别感动的事，你的第一反应是——',options:[{text:'默默记下来，找机会也为TA做一件类似的事',value:'A'},{text:'立刻告诉TA：「你刚才那样，我真的好感动」',value:'E'}]},
+  {dimension:'expression',text:'你更能让恋人感受到被爱的方式是——',options:[{text:'在TA需要时出现在TA身边，帮TA解决实际问题',value:'A'},{text:'在TA自我怀疑时告诉TA：「你在我眼里一直很棒」',value:'E'}]},
+  {dimension:'expression',text:'吵架后和好的方式，你更倾向——',options:[{text:'做TA爱吃的菜，或者把TA提过的东西买回来',value:'A'},{text:'写一段话：「我想了很久，那件事是我不好」',value:'E'}]},
+  {dimension:'vision',text:'恋人在一次约会中突然说「我想了很久，我们以后一起养一只猫吧」，你会——',options:[{text:'兴奋地说「好呀！我们现在就去看看哪家猫咖最可爱」',value:'P'},{text:'认真地说「好啊，那我们先看看住的地方合不合适」',value:'F'}]},
+  {dimension:'vision',text:'你们第一次一起旅行，到了目的地，你更在意——',options:[{text:'此刻的风景、美食和两个人在一起的每一秒',value:'P'},{text:'这段经历会成为你们未来回忆里的一部分',value:'F'}]},
+  {dimension:'vision',text:'恋爱中偶尔出现一些小摩擦，你的态度更接近——',options:[{text:'别让小事影响心情，睡一觉就好了',value:'P'},{text:'趁现在把话说清楚，别让小问题变成大隐患',value:'F'}]},
+  {dimension:'vision',text:'恋人在纪念日认真地说「我想和你一直走下去」，你内心的感受更接近——',options:[{text:'心里暖暖的，觉得此刻就是最好的证明',value:'P'},{text:'很感动，也开始认真想我们未来要一起面对的事',value:'F'}]},
+  {dimension:'vision',text:'当恋人说「我会永远爱你」，你内心更认同的「永远」是——',options:[{text:'此刻我全心全意爱你，这就是我所说的永远',value:'P'},{text:'我想和你一起规划，让这份爱延续到很远的以后',value:'F'}]}
+];
+
+const personalityTypes = {
+  'ECAP':{name:'阳光玩伴',slogan:'恋爱是一场欢乐的冒险',desc:'你是恋爱中的开心果，总能用轻松的方式让恋人开心。你喜欢紧密的陪伴，用行动表达爱意，享受当下的每一刻。和你在一起，永远不会无聊。',traits:[{type:'strength',text:'乐观积极，能给恋人带来快乐'},{type:'strength',text:'善于用行动创造美好回忆'},{type:'challenge',text:'可能回避深层次的情感交流'},{type:'challenge',text:'对未来规划可能不够重视'}],compatibility:{best:['DSEP','ESEP','DCAP'],good:['ESAP','DSAP','DSAF']}},
+  'ECAF':{name:'甜蜜规划师',slogan:'今天的快乐，是明天的回忆',desc:'你既懂得享受恋爱的甜蜜，又会为未来做打算。你喜欢和恋人紧密相伴，用实际行动证明爱意，让感情既有温度又有深度。',traits:[{type:'strength',text:'兼顾当下快乐与长远发展'},{type:'strength',text:'让恋人既有激情又有安全感'},{type:'challenge',text:'有时在玩乐和责任间纠结'},{type:'challenge',text:'可能忽略深层的情感需求'}],compatibility:{best:['DSEP','ESEP','ECAP'],good:['DSAF','DSAP','ESAF']}},
+  'ESAP':{name:'自由灵魂',slogan:'心有灵犀，快乐自来',desc:'你追求轻松自在的恋爱关系。即使不常见面，你也能用幽默和行动让恋人感受到爱。你相信真正的亲密是灵魂的同频，而非时刻黏在一起。',traits:[{type:'strength',text:'给彼此足够的个人空间'},{type:'strength',text:'善于用行动维系远距离感情'},{type:'challenge',text:'可能让对方觉得不够亲密'},{type:'challenge',text:'需要找到同样独立的伴侣'}],compatibility:{best:['DSEP','ESAF','DSAP'],good:['ESAF','DSEP','DSAP']}},
+  'ESAF':{name:'智趣同行者',slogan:'灵魂相吸，共赴未来',desc:'你是理性与感性的完美结合。你既轻松，又懂得规划未来。你需要独立空间，但会用行动证明爱意。你是那个能和恋人一起成长的人。',traits:[{type:'strength',text:'智慧与幽默并存'},{type:'strength',text:'既有自由又有承诺'},{type:'challenge',text:'可能过于理性而缺少激情'},{type:'challenge',text:'对伴侣的独立性要求较高'}],compatibility:{best:['DSEP','ESEF','DSAP'],good:['ESAP','DSEP','DSAF']}},
+  'ECEP':{name:'暖心诗人',slogan:'用语言点亮你的世界',desc:'你是恋爱中的情话高手。你轻松，喜欢紧密陪伴，用言语表达深深的爱意。你的每一句话都能让恋人心动，每一个字都是真心的告白。',traits:[{type:'strength',text:'善于用言语传递情感'},{type:'strength',text:'让恋人感到被看见、被理解'},{type:'challenge',text:'可能过于依赖语言确认'},{type:'challenge',text:'需要对方也能回应言语表达'}],compatibility:{best:['DSEP','DCEF','DCEP'],good:['ECEF','DSAP','ESAP']}},
+  'ECEF':{name:'浪漫规划师',slogan:'用情话书写我们的未来',desc:'你既懂得说动人的情话，又会认真规划未来。你喜欢和恋人紧密相伴，用言语和行动共同编织美好的明天。你是全方位的浪漫主义者。',traits:[{type:'strength',text:'言语浪漫与长远规划兼备'},{type:'strength',text:'让恋人既心动又安心'},{type:'challenge',text:'可能对感情期望过高'},{type:'challenge',text:'需要找到同样浪漫的伴侣'}],compatibility:{best:['DSEP','ECAF','DSEP'],good:['ECEP','DSAF','ESEF']}},
+  'ESEP':{name:'灵魂诗人',slogan:'即使相隔千里，我的爱也在你耳边',desc:'你是用语言维系感情的艺术家。你轻松，需要独立空间，但你的每一句话都能跨越距离温暖恋人。你相信真爱可以超越物理距离。',traits:[{type:'strength',text:'善于用言语维系远距离感情'},{type:'strength',text:'精神层面的深度连接'},{type:'challenge',text:'可能过于依赖言语确认'},{type:'challenge',text:'需要对方也能用文字回应'}],compatibility:{best:['DSEP','ESEF','DSEP'],good:['ESAP','DSEP','ECEF']}},
+  'ESEF':{name:'自由诗人',slogan:'给你自由，也给你我的全世界',desc:'你是独立而浪漫的灵魂。你轻松，需要空间，用言语表达深情，同时也为未来负责。你懂得爱一个人最好的方式是既陪伴又放手。',traits:[{type:'strength',text:'独立与深情并存'},{type:'strength',text:'是理想的成熟伴侣'},{type:'challenge',text:'可能让对方觉得不够黏人'},{type:'challenge',text:'需要找到同样成熟的伴侣'}],compatibility:{best:['DSEP','ESEF','DSAP'],good:['ESEP','DSAF','ESAP']}},
+  'DCAP':{name:'深情守护者',slogan:'用沉默的行动，守护每一刻',desc:'你不善言辞，但你的每一个行动都是最深情的告白。你喜欢紧密陪伴，认真对待感情，享受当下的相处。你的存在本身就是最好的礼物。',traits:[{type:'strength',text:'踏实可靠，给人安全感'},{type:'strength',text:'用行动代替言语表达爱'},{type:'challenge',text:'可能让对方觉得缺少言语确认'},{type:'challenge',text:'需要学习表达情感'}],compatibility:{best:['ESEP','ECAP','ECAP'],good:['DSAF','DSAP','ECAF']}},
+  'DCAF':{name:'稳重规划师',slogan:'我想和你有一个确定的未来',desc:'你是恋爱中的定心丸。你认真对待感情，喜欢紧密陪伴，为未来做规划。你可能不够轻松，但你的稳重和负责让人安心。',traits:[{type:'strength',text:'认真负责，值得托付'},{type:'strength',text:'既有陪伴又有规划'},{type:'challenge',text:'可能过于严肃缺少轻松感'},{type:'challenge',text:'需要找到能理解你的伴侣'}],compatibility:{best:['ESEP','ECAF','ECEF'],good:['DCAP','DSAF','ESEP']}},
+  'DSAP':{name:'静默知己',slogan:'懂你的人，不需要太多言语',desc:'你是那个能读懂恋人内心的人。你认真，需要独立空间，用行动表达爱意。你不善嬉闹，但你的深度和内敛吸引着同样成熟的人。',traits:[{type:'strength',text:'深度理解，精神契合'},{type:'strength',text:'给彼此独立的空间'},{type:'challenge',text:'可能显得过于冷淡'},{type:'challenge',text:'需要主动表达关心'}],compatibility:{best:['ESEP','ESAP','ESEP'],good:['DSAF','DSAP','ESAF']}},
+  'DSAF':{name:'灵魂伴侣',slogan:'愿以深情共白头',desc:'你追求深度的精神连接和长久的承诺。你认真，需要独立空间，为未来负责。你不轻易开始一段感情，但一旦认定就会非常认真。',traits:[{type:'strength',text:'深度与责任感兼具'},{type:'strength',text:'理想的终身伴侣'},{type:'challenge',text:'可能过于严肃'},{type:'challenge',text:'需要找到同样认真的人'}],compatibility:{best:['ESEP','ESAF','ESAF'],good:['DSAP','DSAP','ESEP']}},
+  'DCEP':{name:'温柔港湾',slogan:'累了就回来，我在这里',desc:'你是恋人最温暖的港湾。你认真，善于承接情绪，喜欢紧密陪伴，用言语表达支持。虽然你不常开玩笑，但你的温柔让人想要依靠。',traits:[{type:'strength',text:'情绪承载能力强'},{type:'strength',text:'善于用言语给予支持'},{type:'challenge',text:'可能过度付出而疲惫'},{type:'challenge',text:'需要学会表达自己的需求'}],compatibility:{best:['ESEP','ECEP','ECAP'],good:['DSAF','ECEF','DCAP']}},
+  'DCEF':{name:'终身依靠',slogan:'我会一直在，直到永远',desc:'你是那个可以托付终身的人。你认真承接情绪，喜欢紧密陪伴，用言语和行动共同规划未来。你是全方位的优质伴侣。',traits:[{type:'strength',text:'全方位的优质伴侣'},{type:'strength',text:'情绪价值与安全感满分'},{type:'challenge',text:'可能承担太多压力'},{type:'challenge',text:'需要找到懂得感恩的伴侣'}],compatibility:{best:['ESEP','ECEF','ECAF'],good:['DCEP','DSAF','ECEP']}},
+  'DSEP':{name:'心灵港湾',slogan:'无论多远，我的心永远与你同在',desc:'你是恋人心灵的归宿。你认真承接情绪，需要独立空间，用言语传递深情。即使相隔千里，你也能让对方感受到被理解和被接纳。',traits:[{type:'strength',text:'深度的情绪共情能力'},{type:'strength',text:'善于用言语维系深度连接'},{type:'challenge',text:'可能过于关注对方情绪'},{type:'challenge',text:'需要保持适当的边界'}],compatibility:{best:['ESEP','ESEP','ESAP'],good:['DSAF','ESEF','DSAP']}},
+  'DSEF':{name:'灵魂归宿',slogan:'愿做你此生最后的停靠',desc:'你是理想中的终身伴侣。你认真承接情绪，需要独立空间，用言语表达深情，对未来负责。你的存在就是恋人最大的安全感。',traits:[{type:'strength',text:'深度共情+精神共鸣+长远规划'},{type:'strength',text:'最全面的优质伴侣类型'},{type:'challenge',text:'可能对伴侣要求较高'},{type:'challenge',text:'需要找到同样成熟的人'}],compatibility:{best:['ESEP','ESEF','ESEF'],good:['DSEP','DSAF','ESEP']}}
+};
+
+const dimensionLabels = {
+  attitude:{E:'悦享型',D:'深承型',label:'恋爱姿态'},
+  intimacy:{C:'亲密型',S:'空间型',label:'亲密需求'},
+  expression:{A:'行动型',E:'表达型',label:'付出方式'},
+  vision:{P:'向今型',F:'望远型',label:'恋爱格局'}
+};
+
+let currentQuestion = 0;
+let scores = {
+  attitude:{E:0,D:0},
+  intimacy:{C:0,S:0},
+  expression:{A:0,E:0},
+  vision:{P:0,F:0}
+};
+let answerHistory = [];
+const shuffledQuestions = (function() {
+  const q = questions.slice();
+  // 固定打乱：将四个维度的题目交叉排列，避免按维度顺序出题
+  const order = [0,5,10,15,1,6,11,16,2,7,12,17,3,8,13,18,4,9,14,19];
+  return order.map(function(i){ return q[i]; });
+})();
+
+function startQuiz() {
+  document.getElementById('welcomePage').style.display = 'none';
+  document.getElementById('quizPage').style.display = 'block';
+  showQuestion();
+}
+
+function showQuestion() {
+  const question = shuffledQuestions[currentQuestion];
+  const progress = ((currentQuestion + 1) / questions.length) * 100;
+  document.getElementById('progressFill').style.width = progress + '%';
+  document.getElementById('questionCounter').textContent = (currentQuestion + 1) + ' / ' + questions.length;
+  document.getElementById('questionText').textContent = question.text;
+  document.getElementById('backBtn').style.display = currentQuestion > 0 ? 'block' : 'none';
+  const optionsContainer = document.getElementById('optionsContainer');
+  optionsContainer.innerHTML = '';
+  question.options.forEach(function(option) {
+    const btn = document.createElement('button');
+    btn.className = 'option';
+    btn.textContent = option.text;
+    btn.onclick = function() { selectOption(option.value); };
+    optionsContainer.appendChild(btn);
+  });
+}
+
+function selectOption(value) {
+  const question = shuffledQuestions[currentQuestion];
+  scores[question.dimension][value]++;
+  answerHistory.push(value);
+  currentQuestion++;
+  if (currentQuestion < questions.length) {
+    showQuestion();
+  } else {
+    showResult();
+  }
+}
+
+function goBack() {
+  if (currentQuestion <= 0) return;
+  const lastValue = answerHistory.pop();
+  const question = shuffledQuestions[currentQuestion - 1];
+  scores[question.dimension][lastValue]--;
+  currentQuestion--;
+  showQuestion();
+}
+
+function showResult() {
+  document.getElementById('quizPage').style.display = 'none';
+  document.getElementById('resultPage').style.display = 'block';
+  const typeCode = 
+    (scores.attitude.E >= scores.attitude.D ? 'E' : 'D') +
+    (scores.intimacy.C >= scores.intimacy.S ? 'C' : 'S') +
+    (scores.expression.A >= scores.expression.E ? 'A' : 'E') +
+    (scores.vision.P >= scores.vision.F ? 'P' : 'F');
+  const personality = personalityTypes[typeCode];
+  document.getElementById('typeCode').textContent = typeCode;
+  document.getElementById('typeName').textContent = personality.name;
+  document.getElementById('typeSlogan').textContent = personality.slogan;
+  
+  const dimensionsResult = document.getElementById('dimensionsResult');
+  dimensionsResult.innerHTML = '';
+  const dims = ['attitude','intimacy','expression','vision'];
+  const codes = typeCode.split('');
+  const dimKeys = ['attitude','intimacy','expression','vision'];
+  const dimValues = [['E','D'],['C','S'],['A','E'],['P','F']];
+  dims.forEach(function(dim,index) {
+    const code = codes[index];
+    const label = dimensionLabels[dim];
+    const vals = dimValues[index];
+    const total = scores[dim][vals[0]] + scores[dim][vals[1]];
+    const pct = total > 0 ? Math.round((scores[dim][code] / total) * 100) : 50;
+    const div = document.createElement('div');
+    div.className = 'dimension-result';
+    div.innerHTML = '<div class="label">' + label.label + '</div><div class="value">' + code + ' - ' + label[code] + '</div><div class="desc">' + getDimensionDesc(dim,code) + '</div><div class="dimension-bar"><div class="dimension-bar-fill" style="width:' + pct + '%"></div></div>';
+    dimensionsResult.appendChild(div);
+  });
+  
+  document.getElementById('personalityDesc').innerHTML = '<h3>📝 人格画像</h3><p>' + personality.desc + '</p>';
+  
+  const traitsGrid = document.getElementById('traitsGrid');
+  traitsGrid.innerHTML = '';
+  personality.traits.forEach(function(trait) {
+    const div = document.createElement('div');
+    div.className = 'trait-card ' + trait.type;
+    div.textContent = trait.text;
+    traitsGrid.appendChild(div);
+  });
+  
+  const compatibilityTags = document.getElementById('compatibilityTags');
+  compatibilityTags.innerHTML = '';
+  personality.compatibility.best.forEach(function(type) {
+    const span = document.createElement('span');
+    span.className = 'compatibility-tag best';
+    span.textContent = type + ' ' + personalityTypes[type].name;
+    compatibilityTags.appendChild(span);
+  });
+  personality.compatibility.good.forEach(function(type) {
+    const span = document.createElement('span');
+    span.className = 'compatibility-tag good';
+    span.textContent = type + ' ' + personalityTypes[type].name;
+    compatibilityTags.appendChild(span);
+  });
+}
+
+function getDimensionDesc(dimension,code) {
+  const descs = {
+    attitude:{E:'轻松，转移负面情绪，氛围优先',D:'认真，承接负面情绪，深度优先'},
+    intimacy:{C:'喜欢紧密联结，享受「在一起」',S:'喜欢适度距离，享受「各自独立」'},
+    expression:{A:'爱是做出来的，用行动创造共同经历',E:'爱是说出来的，用言语传递情感深度'},
+    vision:{P:'活在当下、享受即时甜蜜与氛围感',F:'着眼未来、规划长久、看重余生安稳'}
+  };
+  return descs[dimension][code];
+}
+
+function restartQuiz() {
+  currentQuestion = 0;
+  answerHistory = [];
+  scores = {attitude:{E:0,D:0},intimacy:{C:0,S:0},expression:{A:0,E:0},vision:{P:0,F:0}};
+  document.getElementById('resultPage').style.display = 'none';
+  document.getElementById('welcomePage').style.display = 'block';
+}
+    </script>
+</body>
+</html>
